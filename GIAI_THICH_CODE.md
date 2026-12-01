@@ -17,7 +17,7 @@ data.py → tfidf.py → decomposition.py → logistic.py → metrics.py
 
 Notebook [svd_pca_spam.ipynb](svd_pca_spam.ipynb) đi đúng thứ tự này và gọi lại các hàm trong `src/`. Muốn sửa thuật toán thì sửa trong `src/`, rồi chạy lại notebook.
 
-## 2. Bản đồ 17 ô code của notebook
+## 2. Bản đồ 18 ô code của notebook
 
 | Ô | Mục | Việc làm | Hàm chính |
 |---:|---|---|---|
@@ -37,7 +37,8 @@ Notebook [svd_pca_spam.ipynb](svd_pca_spam.ipynb) đi đúng thứ tự này và
 | 14 | 8. Test | Refit trên train + validation, đánh giá test, vẽ loss theo epoch | `refit_and_test`, `plot_loss_curves` |
 | 15 | 8. Test | Confusion matrix trên test | `plot_confusion_matrices` |
 | 16 | 8. Test | Load model đã lưu, dự đoán 2 tin mới | `load_pipeline`, `predict_message` |
-| 17 | 9. Kết luận | Bảng so sánh với baseline | pandas |
+| 17 | 8. Test | Tự gõ tin nhắn từ bàn phím, ba mô hình cùng dự đoán (để trống rồi Enter để dừng) | `input`, `load_pipeline`, `predict_message` |
+| 18 | 9. Kết luận | Bảng so sánh với baseline | pandas |
 
 ## 3. Dữ liệu: `src/data.py`
 

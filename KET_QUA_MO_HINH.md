@@ -644,6 +644,59 @@ show_table(pd.DataFrame(rows))
 
 **Nhận xét.** Cả ba mô hình đều phân loại đúng hai tin. Đây chỉ là minh họa cách dùng mô hình đã lưu; đánh giá chính là bảng test ở trên.
 
+### Tự gõ tin nhắn để thử mô hình
+
+Tin nhắn gõ vào được xử lý giống hệt một tin trong tập test: đổi thành vector TF-IDF $x$ ($1 \times 1000$, dùng vocabulary và idf đã lưu), rồi mỗi pipeline tính
+
+$$
+p = \sigma(x w + b) \quad (\mathrm{baseline}), \qquad
+p = \sigma(x V_k w + b) \quad (\mathrm{SVD}), \qquad
+p = \sigma((x - \mu) V_k w + b) \quad (\mathrm{PCA}),
+$$
+
+với $V_k$, $\mu$, $w$, $b$ lấy từ model đã lưu ở trên (học trên train + validation; mỗi pipeline có tham số riêng, $\mu$ chỉ có ở PCA). Báo spam nếu $p \ge 0{,}5$, giống mục 6.5.
+
+**Cách dùng.** Chạy các ô phía trên trước để có model trong `outputs/models/`. Chạy ô dưới, gõ một tin nhắn tiếng Anh rồi nhấn Enter; gõ tiếp để thử tin khác, bỏ trống rồi nhấn Enter để dừng. Khi notebook chạy tự động bằng script (không gõ được), ô dùng ba tin mẫu; output lưu bên dưới là từ lần chạy đó.
+
+```python
+models = {method: load_pipeline(OUTPUT_ROOT / "models" / method) for method in METHODS}
+samples = iter(["WINNER! You have been selected to receive a £500 prize. Text CLAIM to 87121 now",
+                "Hey, are you free tonight? Call me when you finish work",
+                "URGENT! Your account will be suspended. Click the link to verify your details"])
+
+while True:
+    try:
+        text = input("Gõ tin nhắn (bỏ trống rồi nhấn Enter để dừng): ")
+    except (EOFError, NotImplementedError):   # chạy tự động bằng script: không gõ được, dùng tin mẫu
+        text = next(samples, "")
+        if text:
+            print("Tin mẫu:", text)
+    except KeyboardInterrupt:                  # bấm nút dừng khi đang chờ nhập
+        break
+    if not text.strip():
+        break
+    for method, model in models.items():
+        result = predict_message(model, text)
+        print(f"{method:8s}: {result['prediction']}, P(spam) = {result['spam_probability']:.4f}")
+```
+
+```text
+Tin mẫu: WINNER! You have been selected to receive a £500 prize. Text CLAIM to 87121 now
+baseline: spam, P(spam) = 0.9100
+svd     : spam, P(spam) = 0.8856
+pca     : spam, P(spam) = 0.8762
+Tin mẫu: Hey, are you free tonight? Call me when you finish work
+baseline: ham, P(spam) = 0.0751
+svd     : ham, P(spam) = 0.1318
+pca     : ham, P(spam) = 0.1158
+Tin mẫu: URGENT! Your account will be suspended. Click the link to verify your details
+baseline: ham, P(spam) = 0.3321
+svd     : ham, P(spam) = 0.2994
+pca     : ham, P(spam) = 0.3043
+```
+
+**Nhận xét.** Với ba tin mẫu, tin trúng thưởng bị cả ba mô hình báo spam (P(spam) 0,88–0,91), còn tin rủ đi chơi tuy có từ "free", "call" vẫn được đoán là ham. Tin lừa đảo dọa khóa tài khoản thì bị bỏ sót (P(spam) 0,30–0,33), một phần vì "suspended", "click", "verify" không có trong vocabulary 1000 từ nên bị bỏ qua.
+
 ## 9. Kết luận
 
 ```python
