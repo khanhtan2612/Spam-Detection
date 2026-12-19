@@ -1,4 +1,5 @@
 {
-  "svd": 100,
-  "pca": 100
+  "svd": 150,
+  "pca": 300,
+  "lda_shrinkage": 1.0
 }

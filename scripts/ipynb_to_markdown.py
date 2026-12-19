@@ -1,9 +1,3 @@
-"""Xuất notebook đã chạy thành báo cáo Markdown bằng thư viện chuẩn Python.
-
-Ví dụ: python -m scripts.ipynb_to_markdown svd_pca_spam.ipynb
-Chỉ chuyển nội dung và output có sẵn; chương trình không chạy lại notebook.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -21,7 +15,6 @@ ANSI_ESCAPE = re.compile(
 
 
 def _text(value: str | list[str]) -> str:
-    """Notebook có thể lưu source/output dưới dạng chuỗi hoặc danh sách dòng."""
     if isinstance(value, str):
         return value
     if isinstance(value, list) and all(isinstance(line, str) for line in value):
@@ -34,14 +27,12 @@ def _without_ansi(value: str | list[str]) -> str:
 
 
 def _fenced(value: str, language: str) -> str:
-    # Dùng hàng rào dài hơn backtick trong nội dung để Markdown không bị ngắt.
     longest = max((len(run) for run in re.findall(r"`+", value)), default=0)
     fence = "`" * max(3, longest + 1)
     return f"{fence}{language}\n{value.rstrip(chr(10))}\n{fence}"
 
 
 def _validate_cells(cells: list[dict]) -> None:
-    """Không xuất báo cáo khi notebook còn lỗi hoặc chưa chạy hết code."""
     for index, cell in enumerate(cells, start=1):
         if cell.get("cell_type") != "code":
             continue
@@ -60,11 +51,6 @@ def convert_notebook(
     notebook_path: str | Path,
     output_path: str | Path = "KET_QUA_MO_HINH.md",
 ) -> Path:
-    """Giữ Markdown, code và output thật từ notebook đã chạy thành một báo cáo.
-
-    Dùng lại PNG giống hệt đã có ở outputs/figures/ để tránh lưu ảnh trùng.
-    Ảnh mới được lưu trong outputs/figures/notebook/. Các link đều tương đối.
-    """
     notebook_path = Path(notebook_path)
     output_path = Path(output_path)
     notebook = json.loads(notebook_path.read_text(encoding="utf-8-sig"))
@@ -95,7 +81,6 @@ def convert_notebook(
             if output.get("output_type") not in {"display_data", "execute_result"}:
                 continue
 
-            # Mỗi output chỉ chọn một dạng hiển thị để tránh bảng/ảnh bị lặp.
             data = output.get("data", {})
             if "text/markdown" in data:
                 blocks.append(_without_ansi(data["text/markdown"]).rstrip("\n"))
@@ -103,7 +88,6 @@ def convert_notebook(
                 encoded_image = "".join(_text(data["image/png"]).split())
                 image_bytes = base64.b64decode(encoded_image, validate=True)
                 figure_dir = output_path.parent / "outputs" / "figures"
-                # Notebook đã tạo các biểu đồ có tên rõ ràng; tái dùng đúng byte.
                 image_path = next(
                     (path for path in sorted(figure_dir.glob("*.png"))
                      if path.read_bytes() == image_bytes),
@@ -123,7 +107,6 @@ def convert_notebook(
                 if content.strip():
                     blocks.append(_fenced(content, "text"))
 
-    # Chỉ ghi file sau khi đã đọc và chuyển đổi hợp lệ toàn bộ notebook.
     output_path.parent.mkdir(parents=True, exist_ok=True)
     for image_path, image_bytes in images:
         image_path.parent.mkdir(parents=True, exist_ok=True)

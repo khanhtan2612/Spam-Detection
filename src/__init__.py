@@ -1,8 +1,8 @@
-"""Đồ án nhỏ: giảm chiều TF-IDF cho phát hiện SMS spam."""
-
+import os
 import sys
 
-# Windows có thể dùng cp1252 khi pipe output; dùng UTF-8 để in tiếng Việt.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", str(max(1, (os.cpu_count() or 2) // 2)))
+
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8")

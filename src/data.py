@@ -1,5 +1,3 @@
-"""Đọc dữ liệu SMS, làm sạch và chia train/validation/test theo từng lớp."""
-
 import argparse
 import io
 import json
@@ -16,12 +14,10 @@ DEFAULT_DATA = Path("data/raw/SMSSpamCollection")
 
 
 def normalize_text(text):
-    """Chữ thường và gộp khoảng trắng; dùng chung cho làm sạch, train và dự đoán."""
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
 def download_data(destination=DEFAULT_DATA):
-    """Tải file SMSSpamCollection từ UCI nếu máy chưa có."""
     destination = Path(destination)
     if destination.exists():
         return
@@ -35,7 +31,6 @@ def download_data(destination=DEFAULT_DATA):
 
 
 def load_data(path=DEFAULT_DATA):
-    """Đọc các dòng 'nhãn<TAB>tin nhắn'; trả (DataFrame đã làm sạch, thống kê)."""
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"Thiếu {path}. Chạy: python -m src.data --download")
@@ -51,10 +46,6 @@ def load_data(path=DEFAULT_DATA):
 
 
 def clean_data(raw):
-    """Chuẩn hóa văn bản, bỏ tin rỗng, bỏ nội dung có hai nhãn mâu thuẫn, giữ một bản mỗi nội dung.
-
-    Làm sạch trước khi chia tập để một nội dung không xuất hiện ở hai tập.
-    """
     if not set(raw["label"]).issubset({"ham", "spam"}):
         raise ValueError("Chỉ chấp nhận nhãn ham/spam.")
     frame = raw.copy()
@@ -77,11 +68,6 @@ def clean_data(raw):
 
 
 def stratified_split(df, ratios=(0.7, 0.15, 0.15), seed=42):
-    """Chia df thành train/validation/test, giữ tỷ lệ ham/spam ở cả ba tập.
-
-    Xáo từng lớp bằng np.random.default_rng(seed), cắt n_train = round(0.7·n), n_val = round(0.15·n),
-    phần còn lại là test; cuối cùng xáo thứ tự trong mỗi tập.
-    """
     if len(ratios) != 3 or min(ratios) <= 0 or not np.isclose(sum(ratios), 1.0):
         raise ValueError("ratios phải có 3 số dương, tổng bằng 1.")
     rng = np.random.default_rng(seed)
@@ -97,7 +83,7 @@ def stratified_split(df, ratios=(0.7, 0.15, 0.15), seed=42):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Đọc và làm sạch dữ liệu SMS Spam Collection.")
     parser.add_argument("--download", action="store_true", help="Tải dữ liệu UCI nếu chưa có.")
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA)
     args = parser.parse_args()

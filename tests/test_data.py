@@ -1,5 +1,3 @@
-"""Kiểm tra làm sạch dữ liệu và stratified_split."""
-
 import unittest
 
 import pandas as pd

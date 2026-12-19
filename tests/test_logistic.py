@@ -1,5 +1,3 @@
-"""Kiểm tra Logistic Regression: gradient check, loss giảm, dự đoán theo ngưỡng 0.5."""
-
 import unittest
 import warnings
 
@@ -49,7 +47,7 @@ class FitTests(unittest.TestCase):
         self.assertTrue(np.all(np.diff(history) <= 0))
         self.assertLess(self.model.n_epochs_, 20000)
         grad_w, grad_b = self.model.gradient(self.X, self.y)
-        self.assertLess(max(np.abs(grad_w).max(), abs(grad_b)), 1e-5)  # ∇J ≈ 0 tại cực tiểu
+        self.assertLess(max(np.abs(grad_w).max(), abs(grad_b)), 1e-5)
 
     def test_predict_uses_threshold_half(self):
         p = self.model.predict_proba(self.X)

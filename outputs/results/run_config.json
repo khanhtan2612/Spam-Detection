@@ -11,17 +11,45 @@
     "token_pattern": "\\b\\w\\w+\\b",
     "tf": "1 + log f",
     "idf": "log((1+N)/(1+df)) + 1",
-    "norm": "l2"
+    "norm": "l2",
+    "variants_checked": [
+      "tf=log, idf=smooth",
+      "tf=raw, idf=smooth",
+      "tf=binary, idf=smooth",
+      "tf=length, idf=smooth",
+      "tf=augmented, idf=smooth",
+      "tf=log, idf=plain",
+      "tf=log, idf=prob",
+      "tf=log, idf=none"
+    ]
   },
   "decomposition": {
     "k_values": [
       10,
+      20,
       50,
-      100
+      100,
+      150,
+      200,
+      300,
+      400,
+      500
     ],
     "method": "orthogonal iteration",
     "tol": 1e-08,
-    "max_iter": 5000
+    "max_iter": 5000,
+    "fit": "fit riêng từng k"
+  },
+  "lda": {
+    "shrinkage_values": [
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "direction": "(S_W + shrinkage*I)^-1 (mu_spam - mu_ham)",
+    "scale": "trung bình z^2 trên tập fit bằng 1"
   },
   "logistic_regression": {
     "lambda": 1.0,
@@ -30,7 +58,16 @@
     "tol": 1e-10,
     "threshold": 0.5
   },
-  "selection": "validation macro-F1 cao nhất; bằng nhau thì lấy k nhỏ hơn",
+  "selection": {
+    "k": "macro-F1 validation cao nhất; các k kém cao nhất không quá 0.002 thì lấy k nhỏ nhất",
+    "lda_shrinkage": "macro-F1 validation cao nhất; các giá trị kém cao nhất không quá 0.002 thì lấy shrinkage lớn nhất",
+    "tolerance": 0.002
+  },
+  "bootstrap": {
+    "n_boot": 1000,
+    "seed": 42,
+    "interval": "percentile 2.5-97.5"
+  },
   "python": "3.14.7",
   "numpy": "2.5.4",
   "pandas": "3.0.6"

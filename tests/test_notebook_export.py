@@ -1,5 +1,3 @@
-"""Kiểm tra báo cáo được xuất từ output thật và không che giấu lỗi notebook."""
-
 import base64
 import json
 import tempfile
