@@ -1158,8 +1158,6 @@ Code trong đồ án dùng ma trận dày đặc của NumPy cho cả ba phươn
 
 **Tóm lại.** SVD/PCA hợp khi chưa có nhãn, khi cần nhiều chiều (nén dữ liệu, vẽ hình, làm đặc trưng chung cho nhiều bài toán) hoặc khi vocabulary lớn. LDA hợp khi đã có nhãn và mục tiêu chỉ là phân loại ít lớp: trên dữ liệu này một chiều LDA vượt cả 1000 chiều TF-IDF, nhưng phải chọn shrinkage cẩn thận và không mở rộng được ra nhiều chiều.
 
-**Chiếu ngẫu nhiên.** Đồ án không làm pipeline riêng cho cách này, nhưng hai ô kiểm tra trong notebook cho thấy hướng ngẫu nhiên kém xa: ở mục 4, 100 hướng ngẫu nhiên có loss tái tạo 3232,5 so với 2043,3 của SVD; ở mục 8, hướng tốt nhất trong 1000 hướng ngẫu nhiên có $J$ = 0,57 trên train, so với 66,19 của LDA.
-
 ### 9.3. Dùng mô hình đã lưu
 
 Thử hai tin nhắn mới bằng mô hình đã lưu. Các mô hình được load lại từ file, không fit lại:
