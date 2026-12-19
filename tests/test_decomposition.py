@@ -178,18 +178,18 @@ class SklearnComparisonTests(unittest.TestCase):
         self.X = sample_matrix()
 
     def test_svd_matches_sklearn_arpack(self):
-        ours = TruncatedSVD(3, tol=TOL).fit(self.X)
-        theirs = SklearnSVD(3, algorithm="arpack").fit(self.X)
-        np.testing.assert_allclose(ours.singular_values_, theirs.singular_values_, rtol=SIGMA_RTOL)
-        np.testing.assert_allclose(projector(ours.components_), projector(theirs.components_),
+        custom = TruncatedSVD(3, tol=TOL).fit(self.X)
+        reference = SklearnSVD(3, algorithm="arpack").fit(self.X)
+        np.testing.assert_allclose(custom.singular_values_, reference.singular_values_, rtol=SIGMA_RTOL)
+        np.testing.assert_allclose(projector(custom.components_), projector(reference.components_),
                                    atol=PROJECTOR_ATOL)
 
     def test_pca_matches_sklearn_full(self):
-        ours = PCA(3, tol=TOL).fit(self.X)
-        theirs = SklearnPCA(3, svd_solver="full").fit(self.X)
-        np.testing.assert_allclose(ours.explained_variance_, theirs.explained_variance_, rtol=SIGMA_RTOL)
-        np.testing.assert_allclose(ours.mean_, theirs.mean_)
-        np.testing.assert_allclose(projector(ours.components_), projector(theirs.components_),
+        custom = PCA(3, tol=TOL).fit(self.X)
+        reference = SklearnPCA(3, svd_solver="full").fit(self.X)
+        np.testing.assert_allclose(custom.explained_variance_, reference.explained_variance_, rtol=SIGMA_RTOL)
+        np.testing.assert_allclose(custom.mean_, reference.mean_)
+        np.testing.assert_allclose(projector(custom.components_), projector(reference.components_),
                                    atol=PROJECTOR_ATOL)
 
     def test_lda_matches_sklearn_with_same_shrinkage(self):
@@ -197,10 +197,10 @@ class SklearnComparisonTests(unittest.TestCase):
         shrinkage = 5.0
         within, _ = within_scatter_and_difference(X, y)
         alpha = shrinkage / (shrinkage + np.trace(within) / X.shape[1])
-        theirs = LinearDiscriminantAnalysis(solver="lsqr", shrinkage=alpha).fit(X, y)
-        ours = LDA(shrinkage).fit(X, y)
-        w = theirs.coef_.ravel()
-        cos = ours.direction_ @ w / np.linalg.norm(ours.direction_) / np.linalg.norm(w)
+        reference = LinearDiscriminantAnalysis(solver="lsqr", shrinkage=alpha).fit(X, y)
+        custom = LDA(shrinkage).fit(X, y)
+        w = reference.coef_.ravel()
+        cos = custom.direction_ @ w / np.linalg.norm(custom.direction_) / np.linalg.norm(w)
         self.assertAlmostEqual(cos, 1.0, places=8)
 
 

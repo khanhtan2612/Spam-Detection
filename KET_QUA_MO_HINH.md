@@ -436,7 +436,7 @@ J(w, b) = -\frac{1}{N} \sum_{i=1}^{N} \Big[ y_i \log p_i + (1 - y_i) \log(1 - p_
 $$
 
 - Một tin spam ($y = 1$) mà mô hình cho $p$ nhỏ sẽ có $-\log p$ lớn, tức bị phạt nặng khi đoán sai mà lại tự tin.
-- Số hạng L2 giữ $w$ nhỏ để tránh overfit. Đồ án dùng $\lambda = 1$, tương đương `C = 1` của bản trước; $b$ không bị phạt.
+- Số hạng L2 giữ $w$ nhỏ để tránh overfit. Đồ án dùng $\lambda = 1$, tương đương `C = 1` của `LogisticRegression` trong scikit-learn; $b$ không bị phạt.
 - $p$ được clip vào $[10^{-12}, 1 - 10^{-12}]$ để tránh $\log 0$. Hàm trong code: `loss`.
 
 ```python
@@ -1293,13 +1293,13 @@ Mốc so sánh là ARPACK (phương pháp Lanczos, lặp đến khi hội tụ t
 
 ```python
 k = selected["svd"]
-ours, our_seconds = timed(lambda: TruncatedSVD(k).fit(X_train))
+custom_svd, custom_svd_seconds = timed(lambda: TruncatedSVD(k).fit(X_train))
 arpack, arpack_seconds = timed(lambda: SklearnSVD(k, algorithm="arpack").fit(X_train))
 randomized, randomized_seconds = timed(lambda: SklearnSVD(k, algorithm="randomized", random_state=42).fit(X_train))
 
 total = np.sum(X_train ** 2)
 rows = []
-for name, model, seconds in (("tự cài", ours, our_seconds), ("sklearn arpack", arpack, arpack_seconds),
+for name, model, seconds in (("tự cài", custom_svd, custom_svd_seconds), ("sklearn arpack", arpack, arpack_seconds),
                              ("sklearn randomized", randomized, randomized_seconds)):
     sigma = model.singular_values_
     rows.append({"SVD, k = " + str(k): name,
@@ -1326,14 +1326,14 @@ show_table(pd.DataFrame(rows), digits=6)
 
 ```python
 k = selected["pca"]
-ours_pca, our_pca_seconds = timed(lambda: PCA(k).fit(X_train))
+custom_pca, custom_pca_seconds = timed(lambda: PCA(k).fit(X_train))
 full_pca, full_seconds = timed(lambda: SklearnPCA(k, svd_solver="full").fit(X_train))
 
 X_c = X_train - X_train.mean(axis=0)
 X_val_c = X_val - X_train.mean(axis=0)
 total_c = np.sum(X_c ** 2)
 rows = []
-for name, model, seconds in (("tự cài", ours_pca, our_pca_seconds), ("sklearn full", full_pca, full_seconds)):
+for name, model, seconds in (("tự cài", custom_pca, custom_pca_seconds), ("sklearn full", full_pca, full_seconds)):
     variance = model.explained_variance_
     rows.append({"PCA, k = " + str(k): name,
                  "sai số tương đối phương sai (lớn nhất)": np.max(np.abs(variance - full_pca.explained_variance_) / full_pca.explained_variance_),
@@ -1343,7 +1343,7 @@ for name, model, seconds in (("tự cài", ours_pca, our_pca_seconds), ("sklearn
                  "macro-F1 validation": validation_f1(X_c @ model.components_.T, X_val_c @ model.components_.T),
                  "thời gian nhanh nhất (giây)": min(seconds), "thời gian TB (giây)": np.mean(seconds)})
 show_table(pd.DataFrame(rows), digits=6)
-print(f"‖μ_tự cài − μ_sklearn‖ = {np.linalg.norm(ours_pca.mean_ - full_pca.mean_):.1e}")
+print(f"‖μ_tự cài − μ_sklearn‖ = {np.linalg.norm(custom_pca.mean_ - full_pca.mean_):.1e}")
 ```
 
 | PCA, k = 300 | sai số tương đối phương sai (lớn nhất) | tỷ lệ phương sai giữ lại | ‖P − P_full‖_F | loss tái tạo | macro-F1 validation | thời gian nhanh nhất (giây) | thời gian TB (giây) |
@@ -1369,8 +1369,8 @@ Code tự cài được so với `solver="lsqr"` dùng đúng $\alpha$ này, và
 
 ```python
 epsilon = selected["lda_shrinkage"]
-ours_lda, our_lda_seconds = timed(lambda: LDA(epsilon).fit(X_train, y_train))
-alpha = epsilon / (epsilon + np.trace(ours_lda.within_scatter_) / D)
+custom_lda, custom_lda_seconds = timed(lambda: LDA(epsilon).fit(X_train, y_train))
+alpha = epsilon / (epsilon + np.trace(custom_lda.within_scatter_) / D)
 lsqr, lsqr_seconds = timed(lambda: LinearDiscriminantAnalysis(solver="lsqr", shrinkage=alpha).fit(X_train, y_train))
 plain, plain_seconds = timed(lambda: LinearDiscriminantAnalysis(solver="svd").fit(X_train, y_train))
 print(f"ε = {epsilon:g} tương ứng shrinkage α = ε / (ε + tr(S_W)/D) = {alpha:.6f} của sklearn")
@@ -1381,12 +1381,12 @@ def scaled(w):
 
 
 rows = []
-for name, w, seconds in (("tự cài", ours_lda.direction_, our_lda_seconds),
+for name, w, seconds in (("tự cài", custom_lda.direction_, custom_lda_seconds),
                          ("sklearn lsqr, cùng shrinkage", lsqr.coef_.ravel(), lsqr_seconds),
                          ("sklearn svd, không shrinkage", plain.coef_.ravel(), plain_seconds)):
     w = scaled(w)
     rows.append({"LDA": name,
-                 "cos với hướng tự cài": w @ ours_lda.direction_ / np.linalg.norm(w) / np.linalg.norm(ours_lda.direction_),
+                 "cos với hướng tự cài": w @ custom_lda.direction_ / np.linalg.norm(w) / np.linalg.norm(custom_lda.direction_),
                  "J(w) trên train": fisher_ratio(X_train @ w, y_train),
                  "macro-F1 validation": validation_f1((X_train @ w)[:, None], (X_val @ w)[:, None]),
                  "thời gian nhanh nhất (giây)": min(seconds), "thời gian TB (giây)": np.mean(seconds)})
